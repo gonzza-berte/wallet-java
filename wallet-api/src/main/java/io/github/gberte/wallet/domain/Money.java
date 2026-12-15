@@ -27,9 +27,10 @@ public record Money(BigDecimal amount, Currency currency) {
         return new Money(amount.subtract(other.amount), other.currency);
     }
 
-    public boolean isGreaterThanOrEqualTo(BigDecimal otherAmount) {
-        Objects.requireNonNull(otherAmount, "El monto a comparar no puede ser nulo");
-        return this.amount.compareTo(otherAmount) >= 0;
+    public boolean isGreaterThanOrEqualTo(Money other) {
+        Objects.requireNonNull(other.amount, "El monto a comparar no puede ser nulo");
+        requireSameCurrency(other);
+        return this.amount.compareTo(other.amount) >= 0;
     }
 
     public boolean isNegative(){
@@ -41,6 +42,14 @@ public record Money(BigDecimal amount, Currency currency) {
             throw new IllegalArgumentException(
               "No se puede operar monetised distant: %s y %s" .formatted(currency, other.currency)
             );
+        }
+    }
+
+    private void requireSameCurrency(Money other) {
+        Objects.requireNonNull(other, "el monto a comparar es obligatorio");
+        if (!currency.equals(other.currency)) {
+            throw new IllegalArgumentException(
+                    "No se puede operar con monedas distintas: %s y %s".formatted(currency, other.currency));
         }
     }
 }

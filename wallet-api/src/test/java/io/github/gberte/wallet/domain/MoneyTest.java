@@ -82,23 +82,25 @@ public class MoneyTest {
     }
 
     @Test
-    void deberiaRetornarTrueCuandoElMontoEsMayor() {
-        var val = Money.of("150.00", "ARS");
-        assertTrue(val.isGreaterThanOrEqualTo(new BigDecimal("100.00")));
+    void isGreaterThanOrEqualToEsTrueSiEsMayor() {
+        assertThat(Money.of("150.00", "ARS").isGreaterThanOrEqualTo(Money.of("100.00", "ARS"))).isTrue();
     }
 
     @Test
-    void deberiaRetornarFalseCuandoElMontoEsMenor() {
-        var val = Money.of("50.00", "ARS");
-        assertFalse(val.isGreaterThanOrEqualTo(new BigDecimal("100.00")));
+    void isGreaterThanOrEqualToEsTrueSiSonIguales() {
+        assertThat(Money.of("10.5", "ARS").isGreaterThanOrEqualTo(Money.of("10.50", "ARS"))).isTrue();
     }
 
     @Test
-    void deberiaRetornarTrueCuandoSonIgualesConDistintaEscala() {
-        var val = Money.of("10.5", "ARS");                        // Escala 1
-        var otroMonto = new BigDecimal("10.5000");                // Escala 4
+    void isGreaterThanOrEqualToEsFalseSiEsMenor() {
+        assertThat(Money.of("49.99", "ARS").isGreaterThanOrEqualTo(Money.of("50.00", "ARS"))).isFalse();
+    }
 
-        assertTrue(val.isGreaterThanOrEqualTo(otroMonto));
+    @Test
+    void isGreaterThanOrEqualToRechazaMonedasDistintas() {
+        assertThatThrownBy(() -> Money.of("10", "ARS").isGreaterThanOrEqualTo(Money.of("10", "USD")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("monedas distintas");
     }
 
     @Test
