@@ -18,31 +18,22 @@ public record Money(BigDecimal amount, Currency currency) {
     }
 
     public Money plus(Money other){
-        requiredSameCurrency(other);
+        requireSameCurrency(other);
         return new Money(amount.add(other.amount), other.currency);
     }
 
     public Money minus(Money other){
-        requiredSameCurrency(other);
+        requireSameCurrency(other);
         return new Money(amount.subtract(other.amount), other.currency);
     }
 
     public boolean isGreaterThanOrEqualTo(Money other) {
-        Objects.requireNonNull(other.amount, "El monto a comparar no puede ser nulo");
         requireSameCurrency(other);
         return this.amount.compareTo(other.amount) >= 0;
     }
 
     public boolean isNegative(){
         return amount.signum() < 0;
-    }
-
-    private void requiredSameCurrency(Money other){
-        if(!currency.equals(other.currency)){
-            throw new IllegalArgumentException(
-              "No se puede operar monetised distant: %s y %s" .formatted(currency, other.currency)
-            );
-        }
     }
 
     private void requireSameCurrency(Money other) {
